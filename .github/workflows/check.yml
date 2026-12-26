@@ -1,0 +1,22 @@
+name: Check package
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  batch:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.10", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install .
+      - run: python -I examples/batch.py > batch.json
+      - run: python benchmarks/report.py && git diff --exit-code benchmarks/results/summary.csv
+      - uses: actions/upload-artifact@v4
+        with:
+          name: batch-${{ matrix.python }}
+          path: batch.json
